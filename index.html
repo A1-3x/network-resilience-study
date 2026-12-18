@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tasks 6 and 7</title>
+<style>
+  html, body { overflow-x: hidden; }
+  body { font-family: Arial, sans-serif; max-width: 1400px; margin: 24px auto; line-height: 1.45;
+         background: white; color: black; padding: 0 16px; }
+  button, select { font: inherit; margin: 0 6px 6px 0; padding: 4px 10px; cursor: pointer; }
+  button.active { background: #1f2933; color: white; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  .panel { border: 1px solid #999; padding: 12px; margin: 12px 0 20px; }
+  .top { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .top h1, .top h2 { margin-top: 0; }
+  svg { width: 100%; height: auto; background: #fafafa; border: 1px solid #ccc; }
+  img { max-width: 100%; height: auto; }
+  @media (max-width: 980px) { .top { grid-template-columns: 1fr; } }
+  table { border-collapse: collapse; margin: 12px 0 20px; width: 100%; }
+  th, td { border: 1px solid #999; padding: 4px 8px; text-align: right; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  tr.clickable { cursor: pointer; }
+  tr.clickable:hover, tr.selected { background: #eef4fb; }
+  .ok { color: #1f6f3b; font-weight: bold; }
+  .bad { color: #9b1c1c; font-weight: bold; }
+  .muted { color: #444; }
+  label { margin-right: 12px; }
+  .designs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin: 12px 0 20px; }
+  .designs figure { margin: 0; border: 1px solid #999; padding: 8px; cursor: pointer; }
+  .designs figure.selected { border-color: #1f2933; background: #eef4fb; box-shadow: 0 0 0 2px #1f2933; }
+  .designs img { width: 100%; height: auto; display: block; }
+  .designs figcaption { font-size: 14px; margin-top: 6px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 12px; font-size: 14px; }
+  .swatch { display: inline-block; width: 28px; height: 4px; margin-right: 6px; vertical-align: middle; }
+  .swatch.orig { background: #c9ccd1; }
+  .swatch.add { background: #2a78d6; }
+  .swatch.path { background: repeating-linear-gradient(90deg, #e8833a 0 8px, transparent 8px 12px); }
+  .bars { margin: 8px 0 20px; max-width: 760px; }
+  .bar-row { display: grid; grid-template-columns: 70px 1fr 150px; gap: 8px; align-items: center; margin: 8px 0; }
+  .bar { height: 14px; background: #eef1f4; margin: 2px 0; }
+  .bar > span { display: block; height: 100%; }
+  .bar.orig > span { background: #7b8794; }
+  .bar.r1 > span { background: #2a78d6; }
+  .bar.r2 > span { background: #2e9e5b; }
+  @media (max-width: 700px) { .designs { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="top">
+<section>
+<h1>Network resilience</h1>
+<p>Interactive maps and plots for the hub, random, and campus networks. Click a router to fail or restore it. Source and destination stay up.</p>
+
+<div class="panel">
+  <div class="row">
+    <strong>Network</strong>
+    <button data-graph="hub">hub</button>
+    <button data-graph="random">random</button>
+    <button data-graph="campus_before">campus</button>
+    <button data-graph="campus">campus with added links</button>
+  </div>
+  <div class="row">
+    <strong>Attack</strong>
+    <button data-mode="random">random</button>
+    <button data-mode="targeted">targeted</button>
+    <strong>p</strong>
+    <button data-p="0.1">0.1</button>
+    <button data-p="0.2">0.2</button>
+    <button data-p="0.3">0.3</button>
+    <button data-p="0.4">0.4</button>
+    <button data-p="0.5">0.5</button>
+  </div>
+  <div class="row">
+    <button id="trial">Run one trial</button>
+    <button id="reset">Restore all routers</button>
+  </div>
+  <p id="status"></p>
+  <p class="muted" id="mapinfo"></p>
+  <svg id="map" viewBox="0 0 1000 650"></svg>
+</div>
+</section>
+
+<section>
+<h2>Plot from sweep.py</h2>
+<p>Click a point to set that network and p. Toggle networks below.</p>
+<div class="row" id="sweepButtons"></div>
+<svg id="sweep" viewBox="0 0 760 420"></svg>
+</section>
+</div>
+
+<h2>Task 6: Targeted attack</h2>
+<p><code>ATTACK_MODE = "targeted"</code> removes the highest-degree routers first. Comparison uses the share of surviving routers in the largest group. Click a table row to show that case on the map.</p>
+<p>Random mode: 2000 trials. Targeted mode: 1 trial.</p>
+<div class="row">
+  <button data-share="hub">hub share</button>
+  <button data-share="random">random share</button>
+</div>
+<svg id="sharePlot" viewBox="0 0 760 420"></svg>
+<table id="task6">
+  <thead>
+    <tr><th>Graph</th><th>Mode</th><th>p</th><th>Share in largest group</th></tr>
+  </thead>
+  <tbody></tbody>
+</table>
+<p>Targeted removal hurts the hub network more. At p = 0.2 the hub’s largest-group share falls from 0.978 under random failure to 0.857 under targeted attack, and at p = 0.3 it falls from 0.948 to 0.421. Router 1 has degree 10. The random network with this seed keeps source 3 and destination 16 directly linked, so at p = 0.2 the share stays 0.997 under random failure and 1.000 under targeted attack. Targeted damage on that random graph shows up later: at p = 0.5 the share falls from 0.956 to 0.429.</p>
+<p>Targeted mode needs far fewer trials because it has no randomness. For a given graph and p it always removes the same highest-degree routers, so every trial gives the same share. One trial is the exact result. Random mode fails each router independently, so many trials are needed to estimate the average share.</p>
+
+<h2>Task 7: Redesign</h2>
+<p>Click a campus map to show that design on the interactive map above. Redesign 1 adds two backup links around the cores. Redesign 2 also adds D1–D4, which shortens the path from 5 hops to 3 hops.</p>
+<p class="legend"><span><span class="swatch orig"></span>original link</span><span><span class="swatch add"></span>added link</span><span><span class="swatch path"></span>shortest A1–A6 path</span></p>
+<div class="designs">
+  <figure data-design="original"><img src="map_original.png" alt="Original campus map"><figcaption>Original: 11 links, 5 hops</figcaption></figure>
+  <figure data-design="redesign1"><img src="map_redesign1.png" alt="Redesign 1 campus map"><figcaption>Redesign 1: D1–C2 and D4–C1, 4 hops</figcaption></figure>
+  <figure data-design="redesign2"><img src="map_redesign2.png" alt="Redesign 2 campus map"><figcaption>Redesign 2: those links plus D1–D4, 3 hops</figcaption></figure>
+</div>
+<table id="task7">
+  <thead>
+    <tr>
+      <th>Design</th>
+      <th>Links added</th>
+      <th>New links (cost)</th>
+      <th>p = 0.1</th>
+      <th>p = 0.2</th>
+      <th>p = 0.3</th>
+      <th>Average hops</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="clickable" data-design="original">
+      <td>Original</td><td>none</td><td>0</td>
+      <td>0.667 ± 0.021</td><td>0.431 ± 0.022</td><td>0.257 ± 0.019</td><td>5.00</td>
+    </tr>
+    <tr class="clickable" data-design="redesign1">
+      <td>Redesign 1</td><td>D1–C2, D4–C1</td><td>2</td>
+      <td>0.799 ± 0.018</td><td>0.626 ± 0.021</td><td>0.454 ± 0.022</td><td>4.00</td>
+    </tr>
+    <tr class="clickable" data-design="redesign2">
+      <td>Redesign 2</td><td>D1–C2, D4–C1, D1–D4</td><td>3</td>
+      <td>0.808 ± 0.017</td><td>0.651 ± 0.021</td><td>0.496 ± 0.022</td><td>3.00</td>
+    </tr>
+  </tbody>
+</table>
+<p>P(A1 reaches A6) with margins of error, 2000 random-failure trials, seed 11235. Average hops is the hop count whenever a path exists.</p>
+<div class="bars" id="task7bars"></div>
+<p>Turn extra campus links on or off. The map and hop count update.</p>
+<div class="row" id="linkBoxes"></div>
+<p id="task7live"></p>
+<p>Hop count with no failures dropped from 5 to 3. After the redesign, whenever a path exists it is still 3 hops, because A1 and A6 never fail and the remaining path is A1–D1–D4–A6.</p>
+<p><strong>D1–D4 helped most.</strong> Alone it raised P(connected) at p = 0.2 from 0.431 to 0.651 and cut hops from 5 to 3. It bypasses both core routers. A1 can reach A6 unless D1 or D4 fails.</p>
+<p><strong>D1–C2 and D4–C1 help on their own, but not after D1–D4.</strong> D1–C2 raised p = 0.2 from 0.431 to 0.532 and D4–C1 raised it to 0.525. Together they reached 0.626 and cut hops from 5 to 4. Once D1–D4 is present, adding those two links leaves P(connected) at 0.651.</p>
+<p><strong>These links helped not at all</strong> for A1 reaching A6: D2–C2, D3–C1, D2–D3, C1–D3, A2–D2, and A5–D3. They sit off the A1–A6 route, so they do not create a backup path around D1, C1, C2, or D4. Extra cost of the submitted redesign: 3 new links.</p>
+
+<script>
+const DATA = {"graphs": {"campus_before": {"kind": "campus", "nodes": [{"id": "C1", "x": 334.6, "y": 70.0, "deg": 3}, {"id": "C2", "x": 665.4, "y": 70.0, "deg": 3}, {"id": "D1", "x": 147.2, "y": 325.0, "deg": 3}, {"id": "D2", "x": 378.7, "y": 325.0, "deg": 2}, {"id": "D3", "x": 621.3, "y": 325.0, "deg": 2}, {"id": "D4", "x": 852.8, "y": 325.0, "deg": 3}, {"id": "A1", "x": 70.0, "y": 580.0, "deg": 1}, {"id": "A2", "x": 224.4, "y": 580.0, "deg": 1}, {"id": "A3", "x": 378.7, "y": 580.0, "deg": 1}, {"id": "A4", "x": 621.3, "y": 580.0, "deg": 1}, {"id": "A5", "x": 775.6, "y": 580.0, "deg": 1}, {"id": "A6", "x": 930.0, "y": 580.0, "deg": 1}], "edges": [[0, 1], [0, 2], [0, 3], [1, 4], [1, 5], [2, 6], [2, 7], [3, 8], [4, 9], [5, 10], [5, 11]], "src": 6, "dst": 11}, "campus": {"kind": "campus", "nodes": [{"id": "C1", "x": 334.6, "y": 70.0, "deg": 4}, {"id": "C2", "x": 665.4, "y": 70.0, "deg": 4}, {"id": "D1", "x": 147.2, "y": 325.0, "deg": 5}, {"id": "D2", "x": 378.7, "y": 325.0, "deg": 2}, {"id": "D3", "x": 621.3, "y": 325.0, "deg": 2}, {"id": "D4", "x": 852.8, "y": 325.0, "deg": 5}, {"id": "A1", "x": 70.0, "y": 580.0, "deg": 1}, {"id": "A2", "x": 224.4, "y": 580.0, "deg": 1}, {"id": "A3", "x": 378.7, "y": 580.0, "deg": 1}, {"id": "A4", "x": 621.3, "y": 580.0, "deg": 1}, {"id": "A5", "x": 775.6, "y": 580.0, "deg": 1}, {"id": "A6", "x": 930.0, "y": 580.0, "deg": 1}], "edges": [[0, 1], [0, 2], [0, 3], [0, 5], [1, 4], [1, 5], [1, 2], [2, 6], [2, 7], [2, 5], [3, 8], [4, 9], [5, 10], [5, 11]], "src": 6, "dst": 11}, "hub": {"kind": "hub", "nodes": [{"id": "0", "x": 389.0, "y": 380.2, "deg": 8}, {"id": "1", "x": 595.8, "y": 334.6, "deg": 10}, {"id": "2", "x": 408.5, "y": 216.6, "deg": 6}, {"id": "3", "x": 530.0, "y": 283.1, "deg": 5}, {"id": "4", "x": 423.1, "y": 424.5, "deg": 6}, {"id": "5", "x": 217.7, "y": 292.9, "deg": 2}, {"id": "6", "x": 201.8, "y": 397.6, "deg": 4}, {"id": "7", "x": 776.6, "y": 390.5, "deg": 3}, {"id": "8", "x": 460.5, "y": 496.3, "deg": 3}, {"id": "9", "x": 686.2, "y": 371.9, "deg": 7}, {"id": "10", "x": 599.6, "y": 397.4, "deg": 4}, {"id": "11", "x": 373.3, "y": 333.2, "deg": 2}, {"id": "12", "x": 350.9, "y": 580.0, "deg": 2}, {"id": "13", "x": 691.7, "y": 502.3, "deg": 3}, {"id": "14", "x": 930.0, "y": 459.2, "deg": 2}, {"id": "15", "x": 700.7, "y": 217.2, "deg": 3}, {"id": "16", "x": 595.2, "y": 227.5, "deg": 4}, {"id": "17", "x": 810.8, "y": 264.2, "deg": 2}, {"id": "18", "x": 342.2, "y": 450.9, "deg": 2}, {"id": "19", "x": 70.0, "y": 417.5, "deg": 2}, {"id": "20", "x": 485.3, "y": 127.5, "deg": 4}, {"id": "21", "x": 324.3, "y": 70.0, "deg": 2}, {"id": "22", "x": 856.2, "y": 213.0, "deg": 2}, {"id": "23", "x": 627.4, "y": 144.7, "deg": 2}, {"id": "24", "x": 871.6, "y": 483.6, "deg": 2}], "edges": [[0, 1], [0, 2], [0, 6], [0, 8], [0, 9], [0, 10], [0, 18], [0, 19], [1, 3], [1, 4], [1, 7], [1, 8], [1, 9], [1, 17], [1, 18], [1, 22], [1, 23], [2, 3], [2, 5], [2, 15], [2, 16], [2, 21], [3, 4], [3, 7], [3, 20], [4, 5], [4, 6], [4, 12], [4, 13], [6, 11], [6, 19], [7, 24], [8, 12], [9, 10], [9, 11], [9, 14], [9, 15], [9, 24], [10, 13], [10, 16], [13, 14], [15, 22], [16, 17], [16, 20], [20, 21], [20, 23]], "src": 3, "dst": 16}, "random": {"kind": "random", "nodes": [{"id": "0", "x": 185.9, "y": 425.3, "deg": 4}, {"id": "1", "x": 379.0, "y": 76.5, "deg": 3}, {"id": "2", "x": 70.0, "y": 331.0, "deg": 4}, {"id": "3", "x": 386.1, "y": 392.7, "deg": 6}, {"id": "4", "x": 430.3, "y": 339.6, "deg": 7}, {"id": "5", "x": 234.6, "y": 304.4, "deg": 8}, {"id": "6", "x": 533.0, "y": 174.7, "deg": 5}, {"id": "7", "x": 680.8, "y": 523.1, "deg": 4}, {"id": "8", "x": 369.4, "y": 493.6, "deg": 8}, {"id": "9", "x": 434.0, "y": 511.0, "deg": 5}, {"id": "10", "x": 668.7, "y": 271.6, "deg": 7}, {"id": "11", "x": 641.9, "y": 396.1, "deg": 5}, {"id": "12", "x": 350.5, "y": 262.6, "deg": 9}, {"id": "13", "x": 479.6, "y": 284.7, "deg": 8}, {"id": "14", "x": 504.4, "y": 407.6, "deg": 5}, {"id": "15", "x": 598.4, "y": 70.0, "deg": 3}, {"id": "16", "x": 573.7, "y": 258.4, "deg": 7}, {"id": "17", "x": 571.0, "y": 474.6, "deg": 8}, {"id": "18", "x": 290.2, "y": 213.1, "deg": 8}, {"id": "19", "x": 298.6, "y": 366.0, "deg": 8}, {"id": "20", "x": 191.4, "y": 259.3, "deg": 5}, {"id": "21", "x": 144.5, "y": 580.0, "deg": 3}, {"id": "22", "x": 442.3, "y": 188.2, "deg": 8}, {"id": "23", "x": 930.0, "y": 294.5, "deg": 2}, {"id": "24", "x": 298.0, "y": 452.7, "deg": 10}], "edges": [[0, 9], [0, 20], [0, 22], [0, 24], [1, 5], [1, 10], [1, 18], [2, 5], [2, 12], [2, 19], [2, 24], [3, 5], [3, 16], [3, 17], [3, 18], [3, 19], [3, 24], [4, 8], [4, 10], [4, 13], [4, 16], [4, 19], [4, 20], [4, 24], [5, 8], [5, 13], [5, 18], [5, 19], [5, 24], [6, 10], [6, 13], [6, 14], [6, 19], [6, 22], [7, 8], [7, 10], [7, 14], [7, 17], [8, 14], [8, 17], [8, 18], [8, 21], [8, 24], [9, 12], [9, 13], [9, 14], [9, 17], [10, 17], [10, 22], [10, 23], [11, 13], [11, 17], [11, 19], [11, 23], [11, 24], [12, 15], [12, 16], [12, 18], [12, 19], [12, 20], [12, 22], [12, 24], [13, 16], [13, 18], [13, 22], [14, 20], [15, 16], [15, 22], [16, 17], [16, 22], [17, 24], [18, 20], [18, 22], [19, 21], [21, 24]], "src": 3, "dst": 16}}, "results": {"campus_before": {"random": [{"p": 0.1, "f": 0.667, "m": 0.021, "h": 5.0, "share": 0.867}, {"p": 0.2, "f": 0.431, "m": 0.022, "h": 5.0, "share": 0.749}, {"p": 0.3, "f": 0.257, "m": 0.019, "h": 5.0, "share": 0.651}, {"p": 0.4, "f": 0.139, "m": 0.015, "h": 5.0, "share": 0.569}, {"p": 0.5, "f": 0.068, "m": 0.011, "h": 5.0, "share": 0.507}], "targeted": [{"p": 0.1, "f": 0.0, "m": 0.0, "h": null, "share": 0.545}, {"p": 0.2, "f": 0.0, "m": 0.0, "h": null, "share": 0.3}, {"p": 0.3, "f": 0.0, "m": 0.0, "h": null, "share": 0.333}, {"p": 0.4, "f": 0.0, "m": 0.0, "h": null, "share": 0.25}, {"p": 0.5, "f": 0.0, "m": 0.0, "h": null, "share": 0.286}]}, "campus": {"random": [{"p": 0.1, "f": 0.808, "m": 0.017, "h": 3.0, "share": 0.911}, {"p": 0.2, "f": 0.651, "m": 0.021, "h": 3.0, "share": 0.826}, {"p": 0.3, "f": 0.496, "m": 0.022, "h": 3.0, "share": 0.742}, {"p": 0.4, "f": 0.371, "m": 0.021, "h": 3.0, "share": 0.669}, {"p": 0.5, "f": 0.261, "m": 0.019, "h": 3.0, "share": 0.596}], "targeted": [{"p": 0.1, "f": 0.0, "m": 0.0, "h": null, "share": 0.818}, {"p": 0.2, "f": 0.0, "m": 0.0, "h": null, "share": 0.6}, {"p": 0.3, "f": 0.0, "m": 0.0, "h": null, "share": 0.333}, {"p": 0.4, "f": 0.0, "m": 0.0, "h": null, "share": 0.25}, {"p": 0.5, "f": 0.0, "m": 0.0, "h": null, "share": 0.286}]}, "hub": {"random": [{"p": 0.1, "f": 1.0, "m": 0.0, "h": 2.02, "share": 0.995}, {"p": 0.2, "f": 0.994, "m": 0.003, "h": 2.05, "share": 0.978}, {"p": 0.3, "f": 0.982, "m": 0.006, "h": 2.11, "share": 0.948}, {"p": 0.4, "f": 0.942, "m": 0.01, "h": 2.16, "share": 0.899}, {"p": 0.5, "f": 0.87, "m": 0.015, "h": 2.23, "share": 0.831}], "targeted": [{"p": 0.1, "f": 1.0, "m": 0.0, "h": 2.0, "share": 0.957}, {"p": 0.2, "f": 1.0, "m": 0.0, "h": 2.0, "share": 0.857}, {"p": 0.3, "f": 1.0, "m": 0.0, "h": 2.0, "share": 0.421}, {"p": 0.4, "f": 0.0, "m": 0.0, "h": null, "share": 0.188}, {"p": 0.5, "f": 0.0, "m": 0.0, "h": null, "share": 0.143}]}, "random": {"random": [{"p": 0.1, "f": 1.0, "m": 0.0, "h": 1.0, "share": 1.0}, {"p": 0.2, "f": 1.0, "m": 0.0, "h": 1.0, "share": 0.997}, {"p": 0.3, "f": 1.0, "m": 0.0, "h": 1.0, "share": 0.992}, {"p": 0.4, "f": 1.0, "m": 0.0, "h": 1.0, "share": 0.98}, {"p": 0.5, "f": 1.0, "m": 0.0, "h": 1.0, "share": 0.956}], "targeted": [{"p": 0.1, "f": 1.0, "m": 0.0, "h": 1.0, "share": 1.0}, {"p": 0.2, "f": 1.0, "m": 0.0, "h": 1.0, "share": 1.0}, {"p": 0.3, "f": 1.0, "m": 0.0, "h": 1.0, "share": 1.0}, {"p": 0.4, "f": 1.0, "m": 0.0, "h": 1.0, "share": 0.875}, {"p": 0.5, "f": 1.0, "m": 0.0, "h": 1.0, "share": 0.429}]}}, "task7Links": [{"a": "D1", "b": "C2", "note": "helps alone"}, {"a": "D4", "b": "C1", "note": "helps alone"}, {"a": "D1", "b": "D4", "note": "helped most"}, {"a": "D2", "b": "C2", "note": "helped not at all"}, {"a": "A2", "b": "D2", "note": "helped not at all"}]};
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+
+let graphKey = "hub";
+let mode = "targeted";
+let p = 0.2;
+let shareKey = "hub";
+let sweepSel = "all";
+let failed = new Set();
+let campusEdges = DATA.graphs.campus.edges.map(e => e.slice());
+let campusLinksOn = { "D1-C2": true, "D4-C1": true, "D1-D4": true, "D2-C2": false, "A2-D2": false };
+
+function campusIndex() {
+  const ids = DATA.graphs.campus_before.nodes.map(n => n.id);
+  const index = {};
+  ids.forEach((id, i) => index[id] = i);
+  return index;
+}
+
+function currentGraph() {
+  if (graphKey === "campus" || graphKey === "campus_before") {
+    const base = DATA.graphs.campus_before;
+    const index = campusIndex();
+    const edges = DATA.graphs.campus_before.edges.map(e => e.slice());
+    if (graphKey === "campus") {
+      Object.entries(campusLinksOn).forEach(([key, on]) => {
+        if (!on) return;
+        const [a, b] = key.split("-");
+        edges.push([index[a], index[b]]);
+      });
+    }
+    const deg = base.nodes.map(() => 0);
+    edges.forEach(([u, v]) => { deg[u]++; deg[v]++; });
+    return {
+      kind: "campus",
+      nodes: base.nodes.map((n, i) => ({...n, deg: deg[i]})),
+      edges,
+      src: base.src,
+      dst: base.dst,
+    };
+  }
+  return DATA.graphs[graphKey];
+}
+
+function adjOf(G) {
+  const adj = G.nodes.map(() => []);
+  G.edges.forEach(([u, v]) => { adj[u].push(v); adj[v].push(u); });
+  return adj;
+}
+
+function bfs(G, start, dead) {
+  const adj = adjOf(G);
+  const prev = Array(G.nodes.length).fill(-2);
+  prev[start] = -1;
+  const q = [start];
+  for (let h = 0; h < q.length; h++) {
+    for (const v of adj[q[h]]) {
+      if (prev[v] === -2 && !dead.has(v)) { prev[v] = q[h]; q.push(v); }
+    }
+  }
+  return prev;
+}
+
+function pathOf(G, dead) {
+  const prev = bfs(G, G.src, dead);
+  if (prev[G.dst] === -2) return null;
+  const path = [];
+  for (let v = G.dst; v !== -1; v = prev[v]) path.push(v);
+  return path.reverse();
+}
+
+function shareOf(G, dead) {
+  const seen = new Set(dead);
+  let best = 0, alive = G.nodes.length - dead.size;
+  for (let i = 0; i < G.nodes.length; i++) if (!seen.has(i)) {
+    const prev = bfs(G, i, dead);
+    let size = 0;
+    prev.forEach((v, idx) => { if (v !== -2) { seen.add(idx); size++; } });
+    best = Math.max(best, size);
+  }
+  return alive ? best / alive : 0;
+}
+
+function rankedOthers(G) {
+  return G.nodes.map((_, i) => i)
+    .filter(i => i !== G.src && i !== G.dst)
+    .sort((a, b) => (G.nodes[b].deg - G.nodes[a].deg) ||
+      (G.nodes[a].id < G.nodes[b].id ? -1 : 1));
+}
+
+function applyTrial() {
+  const G = currentGraph();
+  const others = G.nodes.map((_, i) => i).filter(i => i !== G.src && i !== G.dst);
+  failed = new Set();
+  if (mode === "random") {
+    others.forEach(i => { if (Math.random() < p) failed.add(i); });
+  } else {
+    const k = Math.floor(p * others.length);
+    rankedOthers(G).slice(0, k).forEach(i => failed.add(i));
+  }
+  drawMap();
+}
+
+function resultKey() {
+  if (graphKey === "campus") {
+    const submitted = campusLinksOn["D1-C2"] && campusLinksOn["D4-C1"] && campusLinksOn["D1-D4"]
+      && !campusLinksOn["D2-C2"] && !campusLinksOn["A2-D2"];
+    const none = Object.values(campusLinksOn).every(v => !v);
+    if (submitted) return "campus";
+    if (none) return "campus_before";
+    return null;
+  }
+  return graphKey;
+}
+
+function drawMap() {
+  const G = currentGraph();
+  const svg = $("map");
+  svg.innerHTML = "";
+  const path = pathOf(G, failed);
+  const onPath = new Set();
+  if (path) for (let i = 0; i + 1 < path.length; i++) {
+    onPath.add(path[i] + "-" + path[i + 1]);
+    onPath.add(path[i + 1] + "-" + path[i]);
+  }
+  const top = Math.max(...G.nodes.map(n => n.deg));
+
+  G.edges.forEach(([u, v]) => {
+    const a = G.nodes[u], b = G.nodes[v];
+    const dead = failed.has(u) || failed.has(v);
+    const pathEdge = onPath.has(u + "-" + v);
+    const skip = G.kind === "campus" && Math.abs(a.y - b.y) < 1 && Math.abs(a.x - b.x) > 300;
+    const el = document.createElementNS(NS, skip ? "path" : "line");
+    if (skip) {
+      const mid = (a.x + b.x) / 2;
+      el.setAttribute("d", `M${a.x},${a.y} Q${mid},${a.y + 70} ${b.x},${b.y}`);
+      el.setAttribute("fill", "none");
+    } else {
+      el.setAttribute("x1", a.x); el.setAttribute("y1", a.y);
+      el.setAttribute("x2", b.x); el.setAttribute("y2", b.y);
+    }
+    el.setAttribute("stroke", pathEdge ? "#e8833a" : (dead ? "#e4e7eb" : "#c9ccd1"));
+    el.setAttribute("stroke-width", pathEdge ? 4 : 1.6);
+    if (pathEdge) el.setAttribute("stroke-dasharray", "10 6");
+    svg.appendChild(el);
+  });
+
+  G.nodes.forEach((n, i) => {
+    const g = document.createElementNS(NS, "g");
+    g.style.cursor = (i === G.src || i === G.dst) ? "default" : "pointer";
+    const c = document.createElementNS(NS, "circle");
+    const dead = failed.has(i);
+    const fill = dead ? "#e4e7eb" : (i === G.src || i === G.dst) ? "#2e9e5b"
+               : n.deg === top ? "#2a78d6" : "white";
+    c.setAttribute("cx", n.x); c.setAttribute("cy", n.y);
+    c.setAttribute("r", 12 + 1.6 * n.deg);
+    c.setAttribute("fill", fill);
+    c.setAttribute("stroke", dead ? "#d64545" : "#1f2933");
+    c.setAttribute("stroke-width", 1.6);
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("x", n.x); t.setAttribute("y", n.y);
+    t.setAttribute("text-anchor", "middle");
+    t.setAttribute("dominant-baseline", "central");
+    t.setAttribute("font-size", 12);
+    t.setAttribute("fill", fill === "white" || dead ? "#1f2933" : "white");
+    t.textContent = n.id;
+    g.append(c, t);
+    if (dead) {
+      const x = document.createElementNS(NS, "path");
+      const r = 6;
+      x.setAttribute("d", `M${n.x - r},${n.y - r}L${n.x + r},${n.y + r}M${n.x + r},${n.y - r}L${n.x - r},${n.y + r}`);
+      x.setAttribute("stroke", "#d64545");
+      x.setAttribute("stroke-width", 2);
+      g.appendChild(x);
+    }
+    g.addEventListener("click", () => {
+      if (i === G.src || i === G.dst) return;
+      failed.has(i) ? failed.delete(i) : failed.add(i);
+      drawMap();
+    });
+    svg.appendChild(g);
+  });
+
+  const hops = path ? path.length - 1 : null;
+  const share = shareOf(G, failed);
+  $("status").innerHTML = (path
+    ? `<span class="ok">${G.nodes[G.src].id} can reach ${G.nodes[G.dst].id}</span>`
+    : `<span class="bad">${G.nodes[G.src].id} is cut off from ${G.nodes[G.dst].id}</span>`)
+    + ` · failed ${failed.size} · hops ${hops == null ? "none" : hops}`
+    + ` · share in largest group ${share.toFixed(3)}`;
+  const key = resultKey();
+  const avg = key ? DATA.results[key][mode].find(r => r.p === p) : null;
+  $("mapinfo").textContent = `${graphKey.replace("_", " ")} · ${G.nodes.length} routers, ${G.edges.length} links`
+    + ` · mode ${mode}, p = ${p}`
+    + (avg ? ` · Python average share ${avg.share.toFixed(3)}, P(connected) ${avg.f.toFixed(3)} ± ${avg.m.toFixed(3)}` : "");
+}
+
+function lineChart(svgId, series, ylabel) {
+  const svg = $(svgId);
+  svg.innerHTML = "";
+  const W = 760, H = 420, L = 88, R = 24, T = 20, B = 56;
+  const X = v => L + (W - L - R) * (v - 0.05) / 0.5;
+  const Y = v => T + (H - T - B) * (1 - v / 1.1);
+  const add = (tag, attrs, text) => {
+    const e = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
+    if (text != null) e.textContent = text;
+    svg.appendChild(e);
+    return e;
+  };
+  for (let v = 0; v <= 1.0001; v += 0.2) {
+    add("line", {x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "#e4e7eb"});
+    add("text", {x: L - 10, y: Y(v), "text-anchor": "end", "dominant-baseline": "central", "font-size": 12}, v.toFixed(1));
+  }
+  [0.1, 0.2, 0.3, 0.4, 0.5].forEach(v => {
+    add("text", {x: X(v), y: H - B + 20, "text-anchor": "middle", "font-size": 12}, v.toFixed(1));
+  });
+  add("rect", {x: L, y: T, width: W - L - R, height: H - T - B, fill: "none", stroke: "#9aa5b1"});
+  add("text", {x: (L + W - R) / 2, y: H - 12, "text-anchor": "middle", "font-size": 13}, "Router failure probability p");
+  add("text", {x: 22, y: (T + H - B) / 2, "text-anchor": "middle", "font-size": 13,
+               transform: `rotate(-90 22 ${(T + H - B) / 2})`}, ylabel);
+
+  series.forEach(s => {
+    add("polyline", {points: s.rows.map(r => `${X(r.p)},${Y(s.y(r))}`).join(" "),
+                     fill: "none", stroke: s.color, "stroke-width": 2.5});
+    s.rows.forEach(r => {
+      if (s.err) {
+        const y1 = Y(Math.min(1.1, s.y(r) + r.m)), y2 = Y(Math.max(0, s.y(r) - r.m));
+        add("line", {x1: X(r.p), x2: X(r.p), y1, y2, stroke: s.color, "stroke-width": 1.5});
+      }
+      const dot = add("circle", {cx: X(r.p), cy: Y(s.y(r)), r: 6, fill: s.color, stroke: "white",
+                                 "stroke-width": 1.5, style: "cursor:pointer"});
+      if (s.click) dot.addEventListener("click", () => s.click(r));
+    });
+  });
+}
+
+function drawSweep() {
+  const colors = {campus_before: "#7b8794", campus: "#1f77b4", hub: "#ff7f0e", random: "#2ca02c"};
+  const labels = {campus_before: "campus", campus: "campus with added links", hub: "hub", random: "random"};
+  const keys = sweepSel === "all" ? ["campus", "hub", "random"] : [sweepSel];
+  lineChart("sweep", keys.map(k => ({
+    color: colors[k],
+    rows: DATA.results[k].random,
+    y: r => r.f,
+    err: true,
+    click: r => { setGraph(k === "campus_before" ? "campus_before" : k); setP(r.p); setMode("random"); applyTrial(); }
+  })), "Probability source can reach destination");
+  $("sweepButtons").innerHTML = "";
+  ["all", "campus_before", "campus", "hub", "random"].forEach(k => {
+    const b = document.createElement("button");
+    b.textContent = k === "all" ? "all" : labels[k];
+    b.className = sweepSel === k ? "active" : "";
+    b.onclick = () => { sweepSel = k; drawSweep(); };
+    $("sweepButtons").appendChild(b);
+  });
+}
+
+function drawShare() {
+  lineChart("sharePlot", [
+    {color: "#1f77b4", rows: DATA.results[shareKey].random, y: r => r.share,
+     click: r => { setGraph(shareKey); setMode("random"); setP(r.p); applyTrial(); }},
+    {color: "#d64545", rows: DATA.results[shareKey].targeted, y: r => r.share,
+     click: r => { setGraph(shareKey); setMode("targeted"); setP(r.p); applyTrial(); }},
+  ], "Share of surviving routers in largest group");
+}
+
+function fillTask6() {
+  const body = $("task6").querySelector("tbody");
+  body.innerHTML = "";
+  ["hub", "random"].forEach(g => {
+    ["random", "targeted"].forEach(m => {
+      DATA.results[g][m].forEach(r => {
+        const tr = document.createElement("tr");
+        tr.className = "clickable";
+        tr.innerHTML = `<td>${g}</td><td>${m}</td><td>${r.p}</td><td>${r.share.toFixed(3)}</td>`;
+        tr.onclick = () => { setGraph(g); setMode(m); setP(r.p); applyTrial(); highlightTask6(); };
+        body.appendChild(tr);
+      });
+    });
+  });
+}
+
+function highlightTask6() {
+  [...$("task6").querySelectorAll("tbody tr")].forEach(tr => {
+    const cells = tr.children;
+    tr.classList.toggle("selected", cells[0].textContent === graphKey
+      && cells[1].textContent === mode && Number(cells[2].textContent) === p);
+  });
+}
+
+function showDesign(name) {
+  campusLinksOn = {
+    "D1-C2": name !== "original",
+    "D4-C1": name !== "original",
+    "D1-D4": name === "redesign2",
+    "D2-C2": false,
+    "A2-D2": false,
+  };
+  if (name === "original") setGraph("campus_before");
+  else setGraph("campus");
+  setMode("random");
+  setP(0.2);
+  applyTrial();
+  fillLinks();
+  document.querySelectorAll("[data-design]").forEach(el =>
+    el.classList.toggle("selected", el.dataset.design === name));
+}
+
+function fillTask7() {
+  const rows = [
+    ["p = 0.1", 0.667, 0.799, 0.808],
+    ["p = 0.2", 0.431, 0.626, 0.651],
+    ["p = 0.3", 0.257, 0.454, 0.496],
+  ];
+  $("task7bars").innerHTML = `<p><strong>P(A1 reaches A6)</strong></p>`
+    + rows.map(([label, a, b, c]) =>
+    `<div class="bar-row"><span>${label}</span><div>`
+    + `<div class="bar orig"><span style="width:${a * 100}%"></span></div>`
+    + `<div class="bar r1"><span style="width:${b * 100}%"></span></div>`
+    + `<div class="bar r2"><span style="width:${c * 100}%"></span></div>`
+    + `</div><span>${a.toFixed(3)} / ${b.toFixed(3)} / ${c.toFixed(3)}</span></div>`
+  ).join("") + `<p class="muted">Each group of bars is original, Redesign 1, then Redesign 2.</p>`;
+  document.querySelectorAll("[data-design]").forEach(el =>
+    el.addEventListener("click", () => showDesign(el.dataset.design)));
+}
+
+function fillLinks() {
+  $("linkBoxes").innerHTML = "";
+  DATA.task7Links.forEach(link => {
+    const key = link.a + "-" + link.b;
+    const lab = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = !!campusLinksOn[key];
+    box.onchange = () => {
+      campusLinksOn[key] = box.checked;
+      setGraph("campus");
+      applyTrial();
+      updateTask7Live();
+    };
+    lab.append(box, ` ${link.a}–${link.b} (${link.note})`);
+    $("linkBoxes").appendChild(lab);
+  });
+  updateTask7Live();
+}
+
+function updateTask7Live() {
+  const G = currentGraph();
+  const campus = graphKey === "campus" || graphKey === "campus_before";
+  const hops = pathOf(campus ? G : DATA.graphs.campus, new Set());
+  const links = Object.entries(campusLinksOn).filter(([, on]) => on).map(([k]) => k);
+  $("task7live").textContent = campus
+    ? `Campus now has ${G.edges.length} links. Extra links on: ${links.join(", ") || "none"}. Hop count with no failures: ${hops ? hops.length - 1 : "none"}.`
+    : `Switch to a campus network to try extra links. Submitted redesign cost: 3 links.`;
+}
+
+function setGraph(key) {
+  graphKey = key;
+  failed = new Set();
+  document.querySelectorAll("[data-graph]").forEach(b => b.classList.toggle("active", b.dataset.graph === key));
+  updateTask7Live();
+}
+function setMode(value) {
+  mode = value;
+  document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === value));
+}
+function setP(value) {
+  p = Number(value);
+  document.querySelectorAll("[data-p]").forEach(b => b.classList.toggle("active", Number(b.dataset.p) === p));
+}
+
+document.querySelectorAll("[data-graph]").forEach(b => b.onclick = () => { setGraph(b.dataset.graph); applyTrial(); highlightTask6(); });
+document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { setMode(b.dataset.mode); applyTrial(); highlightTask6(); });
+document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { setP(b.dataset.p); applyTrial(); highlightTask6(); });
+document.querySelectorAll("[data-share]").forEach(b => b.onclick = () => {
+  shareKey = b.dataset.share;
+  document.querySelectorAll("[data-share]").forEach(x => x.classList.toggle("active", x.dataset.share === shareKey));
+  drawShare();
+});
+$("trial").onclick = () => { applyTrial(); highlightTask6(); };
+$("reset").onclick = () => { failed = new Set(); drawMap(); };
+
+setGraph("hub");
+setMode("targeted");
+setP(0.2);
+shareKey = "hub";
+document.querySelector('[data-share="hub"]').classList.add("active");
+fillTask6();
+fillTask7();
+fillLinks();
+drawSweep();
+drawShare();
+applyTrial();
+highlightTask6();
+</script>
+</body>
+</html>
