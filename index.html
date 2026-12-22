@@ -31,7 +31,7 @@
 <div class="top">
 <section>
 <h1>Network resilience</h1>
-<p>Interactive maps and plots for the hub, random, and campus networks. Click a router to fail or restore it. Source and destination stay up.</p>
+<p>Click a router to fail or restore it. Source and destination stay up.</p>
 
 <div class="panel">
   <div class="row">
@@ -39,7 +39,6 @@
     <button data-graph="hub">hub</button>
     <button data-graph="random">random</button>
     <button data-graph="campus_before">campus</button>
-    <button data-graph="campus">campus with added links</button>
   </div>
   <div class="row">
     <strong>Attack</strong>
@@ -57,13 +56,12 @@
     <button id="reset">Restore all routers</button>
   </div>
   <p id="status"></p>
-  <p class="muted" id="mapinfo"></p>
   <svg id="map" viewBox="0 0 1000 650"></svg>
 </div>
 </section>
 
 <section>
-<h2>Plot from sweep.py</h2>
+<h2>Source-to-Destination Connectivity Under Random Router Failures</h2>
 <p>Click a point to set that network and p. Toggle networks below.</p>
 <div class="row" id="sweepButtons"></div>
 <svg id="sweep" viewBox="0 0 760 420"></svg>
@@ -71,46 +69,17 @@
 </div>
 
 <script>
-const DATA = {"graphs": {"campus_before": {"kind": "campus", "nodes": [{"id": "C1", "x": 334.6, "y": 70.0, "deg": 3}, {"id": "C2", "x": 665.4, "y": 70.0, "deg": 3}, {"id": "D1", "x": 147.2, "y": 325.0, "deg": 3}, {"id": "D2", "x": 378.7, "y": 325.0, "deg": 2}, {"id": "D3", "x": 621.3, "y": 325.0, "deg": 2}, {"id": "D4", "x": 852.8, "y": 325.0, "deg": 3}, {"id": "A1", "x": 70.0, "y": 580.0, "deg": 1}, {"id": "A2", "x": 224.4, "y": 580.0, "deg": 1}, {"id": "A3", "x": 378.7, "y": 580.0, "deg": 1}, {"id": "A4", "x": 621.3, "y": 580.0, "deg": 1}, {"id": "A5", "x": 775.6, "y": 580.0, "deg": 1}, {"id": "A6", "x": 930.0, "y": 580.0, "deg": 1}], "edges": [[0, 1], [0, 2], [0, 3], [1, 4], [1, 5], [2, 6], [2, 7], [3, 8], [4, 9], [5, 10], [5, 11]], "src": 6, "dst": 11}, "campus": {"kind": "campus", "nodes": [{"id": "C1", "x": 334.6, "y": 70.0, "deg": 4}, {"id": "C2", "x": 665.4, "y": 70.0, "deg": 4}, {"id": "D1", "x": 147.2, "y": 325.0, "deg": 5}, {"id": "D2", "x": 378.7, "y": 325.0, "deg": 2}, {"id": "D3", "x": 621.3, "y": 325.0, "deg": 2}, {"id": "D4", "x": 852.8, "y": 325.0, "deg": 5}, {"id": "A1", "x": 70.0, "y": 580.0, "deg": 1}, {"id": "A2", "x": 224.4, "y": 580.0, "deg": 1}, {"id": "A3", "x": 378.7, "y": 580.0, "deg": 1}, {"id": "A4", "x": 621.3, "y": 580.0, "deg": 1}, {"id": "A5", "x": 775.6, "y": 580.0, "deg": 1}, {"id": "A6", "x": 930.0, "y": 580.0, "deg": 1}], "edges": [[0, 1], [0, 2], [0, 3], [0, 5], [1, 4], [1, 5], [1, 2], [2, 6], [2, 7], [2, 5], [3, 8], [4, 9], [5, 10], [5, 11]], "src": 6, "dst": 11}, "hub": {"kind": "hub", "nodes": [{"id": "0", "x": 389.0, "y": 380.2, "deg": 8}, {"id": "1", "x": 595.8, "y": 334.6, "deg": 10}, {"id": "2", "x": 408.5, "y": 216.6, "deg": 6}, {"id": "3", "x": 530.0, "y": 283.1, "deg": 5}, {"id": "4", "x": 423.1, "y": 424.5, "deg": 6}, {"id": "5", "x": 217.7, "y": 292.9, "deg": 2}, {"id": "6", "x": 201.8, "y": 397.6, "deg": 4}, {"id": "7", "x": 776.6, "y": 390.5, "deg": 3}, {"id": "8", "x": 460.5, "y": 496.3, "deg": 3}, {"id": "9", "x": 686.2, "y": 371.9, "deg": 7}, {"id": "10", "x": 599.6, "y": 397.4, "deg": 4}, {"id": "11", "x": 373.3, "y": 333.2, "deg": 2}, {"id": "12", "x": 350.9, "y": 580.0, "deg": 2}, {"id": "13", "x": 691.7, "y": 502.3, "deg": 3}, {"id": "14", "x": 930.0, "y": 459.2, "deg": 2}, {"id": "15", "x": 700.7, "y": 217.2, "deg": 3}, {"id": "16", "x": 595.2, "y": 227.5, "deg": 4}, {"id": "17", "x": 810.8, "y": 264.2, "deg": 2}, {"id": "18", "x": 342.2, "y": 450.9, "deg": 2}, {"id": "19", "x": 70.0, "y": 417.5, "deg": 2}, {"id": "20", "x": 485.3, "y": 127.5, "deg": 4}, {"id": "21", "x": 324.3, "y": 70.0, "deg": 2}, {"id": "22", "x": 856.2, "y": 213.0, "deg": 2}, {"id": "23", "x": 627.4, "y": 144.7, "deg": 2}, {"id": "24", "x": 871.6, "y": 483.6, "deg": 2}], "edges": [[0, 1], [0, 2], [0, 6], [0, 8], [0, 9], [0, 10], [0, 18], [0, 19], [1, 3], [1, 4], [1, 7], [1, 8], [1, 9], [1, 17], [1, 18], [1, 22], [1, 23], [2, 3], [2, 5], [2, 15], [2, 16], [2, 21], [3, 4], [3, 7], [3, 20], [4, 5], [4, 6], [4, 12], [4, 13], [6, 11], [6, 19], [7, 24], [8, 12], [9, 10], [9, 11], [9, 14], [9, 15], [9, 24], [10, 13], [10, 16], [13, 14], [15, 22], [16, 17], [16, 20], [20, 21], [20, 23]], "src": 3, "dst": 16}, "random": {"kind": "random", "nodes": [{"id": "0", "x": 185.9, "y": 425.3, "deg": 4}, {"id": "1", "x": 379.0, "y": 76.5, "deg": 3}, {"id": "2", "x": 70.0, "y": 331.0, "deg": 4}, {"id": "3", "x": 386.1, "y": 392.7, "deg": 6}, {"id": "4", "x": 430.3, "y": 339.6, "deg": 7}, {"id": "5", "x": 234.6, "y": 304.4, "deg": 8}, {"id": "6", "x": 533.0, "y": 174.7, "deg": 5}, {"id": "7", "x": 680.8, "y": 523.1, "deg": 4}, {"id": "8", "x": 369.4, "y": 493.6, "deg": 8}, {"id": "9", "x": 434.0, "y": 511.0, "deg": 5}, {"id": "10", "x": 668.7, "y": 271.6, "deg": 7}, {"id": "11", "x": 641.9, "y": 396.1, "deg": 5}, {"id": "12", "x": 350.5, "y": 262.6, "deg": 9}, {"id": "13", "x": 479.6, "y": 284.7, "deg": 8}, {"id": "14", "x": 504.4, "y": 407.6, "deg": 5}, {"id": "15", "x": 598.4, "y": 70.0, "deg": 3}, {"id": "16", "x": 573.7, "y": 258.4, "deg": 7}, {"id": "17", "x": 571.0, "y": 474.6, "deg": 8}, {"id": "18", "x": 290.2, "y": 213.1, "deg": 8}, {"id": "19", "x": 298.6, "y": 366.0, "deg": 8}, {"id": "20", "x": 191.4, "y": 259.3, "deg": 5}, {"id": "21", "x": 144.5, "y": 580.0, "deg": 3}, {"id": "22", "x": 442.3, "y": 188.2, "deg": 8}, {"id": "23", "x": 930.0, "y": 294.5, "deg": 2}, {"id": "24", "x": 298.0, "y": 452.7, "deg": 10}], "edges": [[0, 9], [0, 20], [0, 22], [0, 24], [1, 5], [1, 10], [1, 18], [2, 5], [2, 12], [2, 19], [2, 24], [3, 5], [3, 16], [3, 17], [3, 18], [3, 19], [3, 24], [4, 8], [4, 10], [4, 13], [4, 16], [4, 19], [4, 20], [4, 24], [5, 8], [5, 13], [5, 18], [5, 19], [5, 24], [6, 10], [6, 13], [6, 14], [6, 19], [6, 22], [7, 8], [7, 10], [7, 14], [7, 17], [8, 14], [8, 17], [8, 18], [8, 21], [8, 24], [9, 12], [9, 13], [9, 14], [9, 17], [10, 17], [10, 22], [10, 23], [11, 13], [11, 17], [11, 19], [11, 23], [11, 24], [12, 15], [12, 16], [12, 18], [12, 19], [12, 20], [12, 22], [12, 24], [13, 16], [13, 18], [13, 22], [14, 20], [15, 16], [15, 22], [16, 17], [16, 22], [17, 24], [18, 20], [18, 22], [19, 21], [21, 24]], "src": 3, "dst": 16}}, "results": {"campus_before": {"random": [{"p": 0.1, "f": 0.667, "m": 0.021, "h": 5.0, "share": 0.867}, {"p": 0.2, "f": 0.431, "m": 0.022, "h": 5.0, "share": 0.749}, {"p": 0.3, "f": 0.257, "m": 0.019, "h": 5.0, "share": 0.651}, {"p": 0.4, "f": 0.139, "m": 0.015, "h": 5.0, "share": 0.569}, {"p": 0.5, "f": 0.068, "m": 0.011, "h": 5.0, "share": 0.507}], "targeted": [{"p": 0.1, "f": 0.0, "m": 0.0, "h": null, "share": 0.545}, {"p": 0.2, "f": 0.0, "m": 0.0, "h": null, "share": 0.3}, {"p": 0.3, "f": 0.0, "m": 0.0, "h": null, "share": 0.333}, {"p": 0.4, "f": 0.0, "m": 0.0, "h": null, "share": 0.25}, {"p": 0.5, "f": 0.0, "m": 0.0, "h": null, "share": 0.286}]}, "campus": {"random": [{"p": 0.1, "f": 0.808, "m": 0.017, "h": 3.0, "share": 0.911}, {"p": 0.2, "f": 0.651, "m": 0.021, "h": 3.0, "share": 0.826}, {"p": 0.3, "f": 0.496, "m": 0.022, "h": 3.0, "share": 0.742}, {"p": 0.4, "f": 0.371, "m": 0.021, "h": 3.0, "share": 0.669}, {"p": 0.5, "f": 0.261, "m": 0.019, "h": 3.0, "share": 0.596}], "targeted": [{"p": 0.1, "f": 0.0, "m": 0.0, "h": null, "share": 0.818}, {"p": 0.2, "f": 0.0, "m": 0.0, "h": null, "share": 0.6}, {"p": 0.3, "f": 0.0, "m": 0.0, "h": null, "share": 0.333}, {"p": 0.4, "f": 0.0, "m": 0.0, "h": null, "share": 0.25}, {"p": 0.5, "f": 0.0, "m": 0.0, "h": null, "share": 0.286}]}, "hub": {"random": [{"p": 0.1, "f": 1.0, "m": 0.0, "h": 2.02, "share": 0.995}, {"p": 0.2, "f": 0.994, "m": 0.003, "h": 2.05, "share": 0.978}, {"p": 0.3, "f": 0.982, "m": 0.006, "h": 2.11, "share": 0.948}, {"p": 0.4, "f": 0.942, "m": 0.01, "h": 2.16, "share": 0.899}, {"p": 0.5, "f": 0.87, "m": 0.015, "h": 2.23, "share": 0.831}], "targeted": [{"p": 0.1, "f": 1.0, "m": 0.0, "h": 2.0, "share": 0.957}, {"p": 0.2, "f": 1.0, "m": 0.0, "h": 2.0, "share": 0.857}, {"p": 0.3, "f": 1.0, "m": 0.0, "h": 2.0, "share": 0.421}, {"p": 0.4, "f": 0.0, "m": 0.0, "h": null, "share": 0.188}, {"p": 0.5, "f": 0.0, "m": 0.0, "h": null, "share": 0.143}]}, "random": {"random": [{"p": 0.1, "f": 1.0, "m": 0.0, "h": 1.0, "share": 1.0}, {"p": 0.2, "f": 1.0, "m": 0.0, "h": 1.0, "share": 0.997}, {"p": 0.3, "f": 1.0, "m": 0.0, "h": 1.0, "share": 0.992}, {"p": 0.4, "f": 1.0, "m": 0.0, "h": 1.0, "share": 0.98}, {"p": 0.5, "f": 1.0, "m": 0.0, "h": 1.0, "share": 0.956}], "targeted": [{"p": 0.1, "f": 1.0, "m": 0.0, "h": 1.0, "share": 1.0}, {"p": 0.2, "f": 1.0, "m": 0.0, "h": 1.0, "share": 1.0}, {"p": 0.3, "f": 1.0, "m": 0.0, "h": 1.0, "share": 1.0}, {"p": 0.4, "f": 1.0, "m": 0.0, "h": 1.0, "share": 0.875}, {"p": 0.5, "f": 1.0, "m": 0.0, "h": 1.0, "share": 0.429}]}}, "task7Links": [{"a": "D1", "b": "C2", "note": "helps alone"}, {"a": "D4", "b": "C1", "note": "helps alone"}, {"a": "D1", "b": "D4", "note": "helped most"}, {"a": "D2", "b": "C2", "note": "helped not at all"}, {"a": "A2", "b": "D2", "note": "helped not at all"}]};
+const DATA = {"graphs":{"campus_before":{"kind":"campus","nodes":[{"id":"C1","x":334.6,"y":70.0,"deg":3},{"id":"C2","x":665.4,"y":70.0,"deg":3},{"id":"D1","x":147.2,"y":325.0,"deg":3},{"id":"D2","x":378.7,"y":325.0,"deg":2},{"id":"D3","x":621.3,"y":325.0,"deg":2},{"id":"D4","x":852.8,"y":325.0,"deg":3},{"id":"A1","x":70.0,"y":580.0,"deg":1},{"id":"A2","x":224.4,"y":580.0,"deg":1},{"id":"A3","x":378.7,"y":580.0,"deg":1},{"id":"A4","x":621.3,"y":580.0,"deg":1},{"id":"A5","x":775.6,"y":580.0,"deg":1},{"id":"A6","x":930.0,"y":580.0,"deg":1}],"edges":[[0,1],[0,2],[0,3],[1,4],[1,5],[2,6],[2,7],[3,8],[4,9],[5,10],[5,11]],"src":6,"dst":11},"hub":{"kind":"hub","nodes":[{"id":"0","x":389.0,"y":380.2,"deg":8},{"id":"1","x":595.8,"y":334.6,"deg":10},{"id":"2","x":408.5,"y":216.6,"deg":6},{"id":"3","x":530.0,"y":283.1,"deg":5},{"id":"4","x":423.1,"y":424.5,"deg":6},{"id":"5","x":217.7,"y":292.9,"deg":2},{"id":"6","x":201.8,"y":397.6,"deg":4},{"id":"7","x":776.6,"y":390.5,"deg":3},{"id":"8","x":460.5,"y":496.3,"deg":3},{"id":"9","x":686.2,"y":371.9,"deg":7},{"id":"10","x":599.6,"y":397.4,"deg":4},{"id":"11","x":373.3,"y":333.2,"deg":2},{"id":"12","x":350.9,"y":580.0,"deg":2},{"id":"13","x":691.7,"y":502.3,"deg":3},{"id":"14","x":930.0,"y":459.2,"deg":2},{"id":"15","x":700.7,"y":217.2,"deg":3},{"id":"16","x":595.2,"y":227.5,"deg":4},{"id":"17","x":810.8,"y":264.2,"deg":2},{"id":"18","x":342.2,"y":450.9,"deg":2},{"id":"19","x":70.0,"y":417.5,"deg":2},{"id":"20","x":485.3,"y":127.5,"deg":4},{"id":"21","x":324.3,"y":70.0,"deg":2},{"id":"22","x":856.2,"y":213.0,"deg":2},{"id":"23","x":627.4,"y":144.7,"deg":2},{"id":"24","x":871.6,"y":483.6,"deg":2}],"edges":[[0,1],[0,2],[0,6],[0,8],[0,9],[0,10],[0,18],[0,19],[1,3],[1,4],[1,7],[1,8],[1,9],[1,17],[1,18],[1,22],[1,23],[2,3],[2,5],[2,15],[2,16],[2,21],[3,4],[3,7],[3,20],[4,5],[4,6],[4,12],[4,13],[6,11],[6,19],[7,24],[8,12],[9,10],[9,11],[9,14],[9,15],[9,24],[10,13],[10,16],[13,14],[15,22],[16,17],[16,20],[20,21],[20,23]],"src":3,"dst":16},"random":{"kind":"random","nodes":[{"id":"0","x":185.9,"y":425.3,"deg":4},{"id":"1","x":379.0,"y":76.5,"deg":3},{"id":"2","x":70.0,"y":331.0,"deg":4},{"id":"3","x":386.1,"y":392.7,"deg":6},{"id":"4","x":430.3,"y":339.6,"deg":7},{"id":"5","x":234.6,"y":304.4,"deg":8},{"id":"6","x":533.0,"y":174.7,"deg":5},{"id":"7","x":680.8,"y":523.1,"deg":4},{"id":"8","x":369.4,"y":493.6,"deg":8},{"id":"9","x":434.0,"y":511.0,"deg":5},{"id":"10","x":668.7,"y":271.6,"deg":7},{"id":"11","x":641.9,"y":396.1,"deg":5},{"id":"12","x":350.5,"y":262.6,"deg":9},{"id":"13","x":479.6,"y":284.7,"deg":8},{"id":"14","x":504.4,"y":407.6,"deg":5},{"id":"15","x":598.4,"y":70.0,"deg":3},{"id":"16","x":573.7,"y":258.4,"deg":7},{"id":"17","x":571.0,"y":474.6,"deg":8},{"id":"18","x":290.2,"y":213.1,"deg":8},{"id":"19","x":298.6,"y":366.0,"deg":8},{"id":"20","x":191.4,"y":259.3,"deg":5},{"id":"21","x":144.5,"y":580.0,"deg":3},{"id":"22","x":442.3,"y":188.2,"deg":8},{"id":"23","x":930.0,"y":294.5,"deg":2},{"id":"24","x":298.0,"y":452.7,"deg":10}],"edges":[[0,9],[0,20],[0,22],[0,24],[1,5],[1,10],[1,18],[2,5],[2,12],[2,19],[2,24],[3,5],[3,16],[3,17],[3,18],[3,19],[3,24],[4,8],[4,10],[4,13],[4,16],[4,19],[4,20],[4,24],[5,8],[5,13],[5,18],[5,19],[5,24],[6,10],[6,13],[6,14],[6,19],[6,22],[7,8],[7,10],[7,14],[7,17],[8,14],[8,17],[8,18],[8,21],[8,24],[9,12],[9,13],[9,14],[9,17],[10,17],[10,22],[10,23],[11,13],[11,17],[11,19],[11,23],[11,24],[12,15],[12,16],[12,18],[12,19],[12,20],[12,22],[12,24],[13,16],[13,18],[13,22],[14,20],[15,16],[15,22],[16,17],[16,22],[17,24],[18,20],[18,22],[19,21],[21,24]],"src":3,"dst":16}},"results":{"campus_before":{"random":[{"p":0.1,"f":0.667,"m":0.021,"h":5.0,"share":0.867},{"p":0.2,"f":0.431,"m":0.022,"h":5.0,"share":0.749},{"p":0.3,"f":0.257,"m":0.019,"h":5.0,"share":0.651},{"p":0.4,"f":0.139,"m":0.015,"h":5.0,"share":0.569},{"p":0.5,"f":0.068,"m":0.011,"h":5.0,"share":0.507}],"targeted":[{"p":0.1,"f":0.0,"m":0.0,"h":null,"share":0.545},{"p":0.2,"f":0.0,"m":0.0,"h":null,"share":0.3},{"p":0.3,"f":0.0,"m":0.0,"h":null,"share":0.333},{"p":0.4,"f":0.0,"m":0.0,"h":null,"share":0.25},{"p":0.5,"f":0.0,"m":0.0,"h":null,"share":0.286}]},"hub":{"random":[{"p":0.1,"f":1.0,"m":0.0,"h":2.02,"share":0.995},{"p":0.2,"f":0.994,"m":0.003,"h":2.05,"share":0.978},{"p":0.3,"f":0.982,"m":0.006,"h":2.11,"share":0.948},{"p":0.4,"f":0.942,"m":0.01,"h":2.16,"share":0.899},{"p":0.5,"f":0.87,"m":0.015,"h":2.23,"share":0.831}],"targeted":[{"p":0.1,"f":1.0,"m":0.0,"h":2.0,"share":0.957},{"p":0.2,"f":1.0,"m":0.0,"h":2.0,"share":0.857},{"p":0.3,"f":1.0,"m":0.0,"h":2.0,"share":0.421},{"p":0.4,"f":0.0,"m":0.0,"h":null,"share":0.188},{"p":0.5,"f":0.0,"m":0.0,"h":null,"share":0.143}]},"random":{"random":[{"p":0.1,"f":1.0,"m":0.0,"h":1.0,"share":1.0},{"p":0.2,"f":1.0,"m":0.0,"h":1.0,"share":0.997},{"p":0.3,"f":1.0,"m":0.0,"h":1.0,"share":0.992},{"p":0.4,"f":1.0,"m":0.0,"h":1.0,"share":0.98},{"p":0.5,"f":1.0,"m":0.0,"h":1.0,"share":0.956}],"targeted":[{"p":0.1,"f":1.0,"m":0.0,"h":1.0,"share":1.0},{"p":0.2,"f":1.0,"m":0.0,"h":1.0,"share":1.0},{"p":0.3,"f":1.0,"m":0.0,"h":1.0,"share":1.0},{"p":0.4,"f":1.0,"m":0.0,"h":1.0,"share":0.875},{"p":0.5,"f":1.0,"m":0.0,"h":1.0,"share":0.429}]}}};
 const NS = "http://www.w3.org/2000/svg";
 const $ = id => document.getElementById(id);
 
-let graphKey = "hub";
-let mode = "targeted";
-let p = 0.2;
+let graphKey = "campus_before";
+let mode = "random";
+let p = 0.1;
 let sweepSel = "all";
 let failed = new Set();
-let campusLinksOn = { "D1-C2": true, "D4-C1": true, "D1-D4": true, "D2-C2": false, "A2-D2": false };
-
-function campusIndex() {
-  const ids = DATA.graphs.campus_before.nodes.map(n => n.id);
-  const index = {};
-  ids.forEach((id, i) => index[id] = i);
-  return index;
-}
 
 function currentGraph() {
-  if (graphKey === "campus" || graphKey === "campus_before") {
-    const base = DATA.graphs.campus_before;
-    const index = campusIndex();
-    const edges = DATA.graphs.campus_before.edges.map(e => e.slice());
-    if (graphKey === "campus") {
-      Object.entries(campusLinksOn).forEach(([key, on]) => {
-        if (!on) return;
-        const [a, b] = key.split("-");
-        edges.push([index[a], index[b]]);
-      });
-    }
-    const deg = base.nodes.map(() => 0);
-    edges.forEach(([u, v]) => { deg[u]++; deg[v]++; });
-    return {
-      kind: "campus",
-      nodes: base.nodes.map((n, i) => ({...n, deg: deg[i]})),
-      edges,
-      src: base.src,
-      dst: base.dst,
-    };
-  }
   return DATA.graphs[graphKey];
 }
 
@@ -171,18 +140,6 @@ function applyTrial() {
     rankedOthers(G).slice(0, k).forEach(i => failed.add(i));
   }
   drawMap();
-}
-
-function resultKey() {
-  if (graphKey === "campus") {
-    const submitted = campusLinksOn["D1-C2"] && campusLinksOn["D4-C1"] && campusLinksOn["D1-D4"]
-      && !campusLinksOn["D2-C2"] && !campusLinksOn["A2-D2"];
-    const none = Object.values(campusLinksOn).every(v => !v);
-    if (submitted) return "campus";
-    if (none) return "campus_before";
-    return null;
-  }
-  return graphKey;
 }
 
 function drawMap() {
@@ -253,18 +210,9 @@ function drawMap() {
     svg.appendChild(g);
   });
 
-  const hops = path ? path.length - 1 : null;
-  const share = shareOf(G, failed);
-  $("status").innerHTML = (path
+  $("status").innerHTML = path
     ? `<span class="ok">${G.nodes[G.src].id} can reach ${G.nodes[G.dst].id}</span>`
-    : `<span class="bad">${G.nodes[G.src].id} is cut off from ${G.nodes[G.dst].id}</span>`)
-    + ` · failed ${failed.size} · hops ${hops == null ? "none" : hops}`
-    + ` · share in largest group ${share.toFixed(3)}`;
-  const key = resultKey();
-  const avg = key ? DATA.results[key][mode].find(r => r.p === p) : null;
-  $("mapinfo").textContent = `${graphKey.replace("_", " ")} · ${G.nodes.length} routers, ${G.edges.length} links`
-    + ` · mode ${mode}, p = ${p}`
-    + (avg ? ` · Python average share ${avg.share.toFixed(3)}, P(connected) ${avg.f.toFixed(3)} ± ${avg.m.toFixed(3)}` : "");
+    : `<span class="bad">${G.nodes[G.src].id} is cut off from ${G.nodes[G.dst].id}</span>`;
 }
 
 function lineChart(svgId, series, ylabel) {
@@ -308,18 +256,18 @@ function lineChart(svgId, series, ylabel) {
 }
 
 function drawSweep() {
-  const colors = {campus_before: "#7b8794", campus: "#1f77b4", hub: "#ff7f0e", random: "#2ca02c"};
-  const labels = {campus_before: "campus", campus: "campus with added links", hub: "hub", random: "random"};
-  const keys = sweepSel === "all" ? ["campus", "hub", "random"] : [sweepSel];
+  const colors = {campus_before: "#1f77b4", hub: "#ff7f0e", random: "#2ca02c"};
+  const labels = {campus_before: "campus", hub: "hub", random: "random"};
+  const keys = sweepSel === "all" ? ["campus_before", "hub", "random"] : [sweepSel];
   lineChart("sweep", keys.map(k => ({
     color: colors[k],
     rows: DATA.results[k].random,
     y: r => r.f,
     err: true,
-    click: r => { setGraph(k === "campus_before" ? "campus_before" : k); setP(r.p); setMode("random"); applyTrial(); }
+    click: r => { setGraph(k); setP(r.p); setMode("random"); applyTrial(); }
   })), "Probability source can reach destination");
   $("sweepButtons").innerHTML = "";
-  ["all", "campus_before", "campus", "hub", "random"].forEach(k => {
+  ["all", "campus_before", "hub", "random"].forEach(k => {
     const b = document.createElement("button");
     b.textContent = k === "all" ? "all" : labels[k];
     b.className = sweepSel === k ? "active" : "";
@@ -348,9 +296,9 @@ document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { setP(b.da
 $("trial").onclick = () => { applyTrial(); };
 $("reset").onclick = () => { failed = new Set(); drawMap(); };
 
-setGraph("hub");
-setMode("targeted");
-setP(0.2);
+setGraph("campus_before");
+setMode("random");
+setP(0.1);
 drawSweep();
 applyTrial();
 </script>
